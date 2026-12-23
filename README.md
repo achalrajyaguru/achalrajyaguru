@@ -4,7 +4,6 @@
   <a href="https://achalrajyaguru.github.io"><img src="https://img.shields.io/badge/Portfolio-141414?style=flat-square" alt="Portfolio" /></a>
   <a href="https://linkedin.com/in/achalrajyaguru"><img src="https://img.shields.io/badge/LinkedIn-141414?style=flat-square&logo=linkedin&logoColor=f5e663" alt="LinkedIn" /></a>
   <a href="mailto:rajyaguruachal@gmail.com"><img src="https://img.shields.io/badge/rajyaguruachal@gmail.com-141414?style=flat-square&logo=gmail&logoColor=f5e663" alt="Email: rajyaguruachal@gmail.com" /></a>
-  <img src="https://img.shields.io/badge/Toronto_·_Canadian_PR-f5e663?style=flat-square&labelColor=141414" alt="Toronto, Canadian PR" />
 </p>
 
 I'm a software engineer who kept specializing in the data layer. Three years of full-stack and backend work, from a production job marketplace serving 1,500+ users to enterprise systems for oil and gas, and the common thread was always the data. Now I'm making it the whole job.
