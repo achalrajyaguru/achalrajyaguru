@@ -4,7 +4,7 @@ GitHub shows README images through its image proxy, which won't load web
 fonts, so every piece of text is converted to outlined paths here using the
 same fonts as my portfolio (Anybody and Source Serif 4, both OFL).
 
-    pip install fonttools brotli
+    pip install -r tools/requirements.txt
     python tools/make_svgs.py
 """
 
