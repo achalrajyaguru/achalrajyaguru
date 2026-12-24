@@ -23,9 +23,12 @@ I'm a data analyst. For three years in San Jose, California, I worked on Stryker
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="https://github.com/achalrajyaguru/Mortgage-Loan-Analytics"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-mortgage-dark.svg"><img src="assets/card-mortgage-light.svg" alt="Mortgage Loan Analytics: 2,501 loan applications from Oct 2014 to Dec 2018, with bootstrap confidence intervals and an AR forecast." width="100%"></picture></a></td>
-<td width="50%" valign="top"><a href="https://github.com/achalrajyaguru/ice-breaker"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-icebreaker-dark.svg"><img src="assets/card-icebreaker-light.svg" alt="Ice Breaker: a full-stack master's project that matches SJSU students who are free at the same time." width="100%"></picture></a></td>
+<td width="50%" valign="top"><a href="https://github.com/achalrajyaguru/HumAIn-Taxonomy-Classification"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-humain-dark.svg"><img src="assets/card-humain-light.svg" alt="HumAIn Tag Classifier: predicts Stack Exchange question tags in the browser, micro-F1 0.54 against a 0.18 baseline on 7,049 held-out questions." width="100%"></picture></a></td>
 </tr>
 </table>
+
+**Live demos:** [Crawl Cost](https://achalrajyaguru.github.io/crawl-cost/) · [ZoRecc](https://achalrajyaguru.github.io/ZoRecc/) · [HumAIn](https://achalrajyaguru.github.io/HumAIn-Taxonomy-Classification/) · [Mortgage report](https://github.com/achalrajyaguru/Mortgage-Loan-Analytics/blob/main/reports/Capstone%20final%20report.pdf)<br>
+**Also built:** [Ice Breaker](https://achalrajyaguru.github.io/ice-breaker/) (full-stack master's project) · [Inscribed Squares](https://achalrajyaguru.github.io/Inscribed-Squares/) · [IT training institute site](https://achalrajyaguru.github.io/IT-Training-Institute-Website/)
 
 <table>
 <tr>
