@@ -112,7 +112,7 @@ def header(t: dict) -> str:
 
 def card(t: dict, p: dict) -> str:
     W, H, M = 800, 440, 36
-    now = p["state"] == "In progress"
+    now = p["state"].startswith("In progress")
     edge = t["open"] if now else t["rule"]
     dash = ' stroke-dasharray="10 7"' if now else ""
     b = [f'<rect x="1.5" y="1.5" width="{W - 3}" height="{H - 3}" rx="16" fill="{t["sheet"]}" stroke="{edge}" stroke-width="3"{dash}/>']
@@ -133,7 +133,7 @@ def card(t: dict, p: dict) -> str:
 
 
 PROJECTS = [
-    {"slug": "crawlcost", "title": "Crawl Cost", "state": "In progress", "stack": "SQL · dbt · DuckDB · Python",
+    {"slug": "crawlcost", "title": "Crawl Cost", "state": "In progress · live demo", "stack": "SQL · dbt · DuckDB · Python",
      "desc": "A data pipeline that sorts website traffic into humans, AI crawlers, scrapers and attackers, and estimates what each one costs.",
      "figs": [("Synthetic log lines classified", "2.6M"), ("Accuracy by request volume", "99%"), ("Automated data tests", "63")]},
     {"slug": "zorecc", "title": "ZoRecc", "state": "Live dashboard", "stack": "Python · SQL · SQLite · scikit-learn",
@@ -142,9 +142,9 @@ PROJECTS = [
     {"slug": "mortgage", "title": "Mortgage Loan Analytics", "state": "Repo", "stack": "Python · pandas · scikit-learn · Jupyter",
      "desc": "A NY/NJ mortgage bank's loan applications set next to interest rates, to forecast demand and explain what moves it.",
      "figs": [("Loan applications", "2,501"), ("Period", "Oct 2014 – Dec 2018"), ("Methods", "Bootstrap CI, AR forecast")]},
-    {"slug": "icebreaker", "title": "Ice Breaker", "state": "Live demo", "stack": "React · TypeScript · Node.js · MongoDB",
-     "desc": "A full-stack master's project, built by 3 people, that matches students who are free on campus at the same time.",
-     "figs": [("Data", "Real SJSU classes"), ("API security", "JWT + bcrypt"), ("Team", "3")]},
+    {"slug": "humain", "title": "HumAIn Tag Classifier", "state": "Live demo", "stack": "Python · scikit-learn · JavaScript",
+     "desc": "Predicts the tags a Stack Exchange question should be filed under, with the model running right in the page.",
+     "figs": [("Held-out questions", "7,049"), ("Micro-F1 vs baseline", "0.54 vs 0.18"), ("Model size in browser", "1.6 MB")]},
 ]
 
 
