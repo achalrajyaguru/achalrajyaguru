@@ -2,7 +2,9 @@
 
 GitHub shows README images through its image proxy, which won't load web
 fonts, so every piece of text is converted to outlined paths here using the
-same fonts as my portfolio (Anybody and Source Serif 4, both OFL).
+same font as my portfolio (Schibsted Grotesk, OFL). The look matches the
+portfolio: a tracking record, solid lines for finished work, dashed for
+what's in progress.
 
     pip install -r tools/requirements.txt
     python tools/make_svgs.py
@@ -23,40 +25,30 @@ FONTS = ROOT / "assets" / "fonts"
 OUT = ROOT / "assets"
 
 THEMES = {
-    "light": {"paper": "#e4e2dc", "ink": "#141414", "soft": "#3d3d39", "faint": "#66665f", "mark": "#f5e663", "blend": "multiply"},
-    "dark": {"paper": "#161614", "ink": "#ebe9e2", "soft": "#c4c2ba", "faint": "#9a988f", "mark": "#f5e663", "blend": "normal"},
+    "light": {"ground": "#f3f4f2", "sheet": "#ffffff", "ink": "#17191d", "soft": "#44484f", "faint": "#61656d",
+              "rule": "#dcdfdb", "rule2": "#b9bdb8", "done": "#1c6b55", "tint": "#e2efe9", "open": "#a8610a", "open_tint": "#fbefdc"},
+    "dark": {"ground": "#14161a", "sheet": "#1b1e23", "ink": "#eceeea", "soft": "#c2c6c1", "faint": "#9a9f9a",
+             "rule": "#2c3036", "rule2": "#454a52", "done": "#5cc5a3", "tint": "#173129", "open": "#f0b35c", "open_tint": "#33270f"},
 }
-
-# Same hand-drawn loop as the portfolio's highlighter ring.
-RING = "M8 10 C30 1, 78 2, 95 9 C100 30, 99 74, 93 92 C70 99, 26 99, 6 93 C1 72, 0 30, 6 13 C9 8, 16 6, 22 5"
 
 
 @lru_cache(maxsize=None)
-def font(file: str, **axes) -> TTFont:
-    return instantiateVariableFont(TTFont(FONTS / file), axes, inplace=False)
+def font(wght: int) -> TTFont:
+    return instantiateVariableFont(TTFont(FONTS / "schibsted-grotesk-latin.woff2"), {"wght": wght}, inplace=False)
 
 
-def head(wdth: int, wght: int) -> TTFont:
-    return font("anybody-latin.woff2", wdth=wdth, wght=wght)
+def measure(f: TTFont, s: str, size: float) -> float:
+    cmap, hmtx = f.getBestCmap(), f["hmtx"]
+    return sum(hmtx[cmap.get(ord(c), cmap[ord("?")])][0] for c in s) * size / f["head"].unitsPerEm
 
 
-def serif(wght: int = 400) -> TTFont:
-    return font("source-serif-4-latin.woff2", wght=wght)
-
-
-def measure(f: TTFont, text: str, size: float, track: float = 0) -> float:
-    cmap, hmtx, upm = f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm
-    adv = sum(hmtx[cmap.get(ord(c), cmap[ord("?")])][0] for c in text)
-    return adv * size / upm + track * max(len(text) - 1, 0)
-
-
-def text(f: TTFont, s: str, x: float, y: float, size: float, fill: str, track: float = 0, anchor: str = "start") -> str:
+def text(f: TTFont, s: str, x: float, y: float, size: float, fill: str, anchor: str = "start", track: float = 0) -> str:
     """Outline `s` as a single <path>, baseline at y."""
     if anchor == "end":
-        x -= measure(f, s, size, track)
+        x -= measure(f, s, size) + track * max(len(s) - 1, 0)
     gs, cmap, hmtx = f.getGlyphSet(), f.getBestCmap(), f["hmtx"]
     scale = size / f["head"].unitsPerEm
-    pen = SVGPathPen(gs, ntos=lambda v: ("%.1f" % v).rstrip("0").rstrip("."))  # 0.1px is plenty
+    pen = SVGPathPen(gs, ntos=lambda v: ("%.1f" % v).rstrip("0").rstrip("."))
     for c in s:
         name = cmap.get(ord(c), cmap[ord("?")])
         gs[name].draw(TransformPen(pen, (scale, 0, 0, -scale, x, y)))
@@ -82,88 +74,77 @@ def svg(w: int, h: int, body: str, title: str, style: str = "") -> str:
 
 
 def header(t: dict) -> str:
-    W, M = 1200, 48
-    ink, b = t["ink"], []
-    # Masthead: thick rule over thin rule, like a newspaper's classifieds page.
-    b.append(f'<rect x="{M}" y="34" width="{W - 2 * M}" height="7" fill="{ink}"/><rect x="{M}" y="46" width="{W - 2 * M}" height="2" fill="{ink}"/>')
-    b.append(text(head(80, 700), "CLASSIFIEDS  ·  TORONTO EDITION", M, 78, 17, ink, track=1.6))
-    # "Open to work" tag, inverted, with a slow pulse on the dot.
-    tag = "OPEN TO WORK"
-    tw = measure(head(80, 800), tag, 17, 1.6)
-    b.append(f'<rect x="{W - M - tw - 52}" y="58" width="{tw + 52}" height="30" fill="{ink}"/>')
-    b.append(f'<circle class="pulse" cx="{W - M - tw - 30}" cy="73" r="5" fill="{t["mark"]}"/>')
-    b.append(text(head(80, 800), tag, W - M - 14, 79, 17, t["paper"], track=1.6, anchor="end"))
-    # The name, squeezed to fill the column exactly.
-    name, nf = "ACHAL RAJYAGURU", head(50, 900)
-    size = (W - 2 * M) / measure(nf, name, 1, 0)
-    b.append(text(nf, name, M, 112 + size * 0.72, size, ink))
-    y = 118 + size * 0.72
-    b.append(f'<rect x="{M}" y="{y + 16:.0f}" width="{W - 2 * M}" height="2" fill="{ink}"/>')
-    # Role line with the highlighter ring around the part that matters.
-    rf, rs, ry = head(90, 800), 40, y + 76
-    lead, key = "SOFTWARE ENGINEER, SPECIALIZING IN THE ", "DATA LAYER"
-    lw, kw = measure(rf, lead, rs, 0.5), measure(rf, key, rs, 0.5)
-    b.append(text(rf, lead, M, ry, rs, ink, track=0.5))
-    b.append(f'<svg x="{M + lw - 16:.0f}" y="{ry - rs - 10:.0f}" width="{kw + 32:.0f}" height="{rs + 30}" viewBox="0 0 100 100" preserveAspectRatio="none">'
-             f'<path class="ring" pathLength="1" d="{RING}" fill="none" stroke="{t["mark"]}" stroke-width="9" stroke-linecap="round" '
-             f'vector-effect="non-scaling-stroke" style="mix-blend-mode:{t["blend"]}"/></svg>')
-    b.append(text(rf, key, M + lw, ry, rs, ink, track=0.5))
-    sf = serif(400)
-    b.append(text(sf, "Three years of production backend and full-stack work, and the common thread was always the data.", M, ry + 52, 23, t["soft"]))
-    H = int(ry + 52 + 50 + 40)  # height follows the content above
-    b.insert(0, f'<rect width="{W}" height="{H}" fill="{t["paper"]}"/>')
-    b.append(f'<rect x="{M}" y="{H - 40}" width="{W - 2 * M}" height="2" fill="{ink}"/><rect x="{M}" y="{H - 33}" width="{W - 2 * M}" height="7" fill="{ink}"/>')
+    W, H, M = 1200, 374, 48
+    b = [f'<rect width="{W}" height="{H}" rx="18" fill="{t["ground"]}"/>']
+    b.append(text(font(750), "Achal Rajyaguru", M, 120, 86, t["ink"], track=-2.6))
+    role, rest = "Data Analyst", "  ·  SQL, Excel, Power BI  ·  Toronto, ON"
+    b.append(text(font(650), role, M, 172, 30, t["done"]))
+    b.append(text(font(500), rest, M + measure(font(650), role, 30), 172, 30, t["soft"]))
+    for i, line in enumerate(["3 years in San Jose, California on Stryker Endoscopy's device trial program.",
+                              "Tracked $1M+ in endoscopy systems from hospital trial to purchase or return."]):
+        b.append(text(font(450), line, M, 222 + i * 32, 22, t["soft"]))
+    # Career rail: four stages, the last one still open.
+    x0, y, step = M, 304, 230
+    stages = [("Studied", "2017–2023"), ("Analyzed", "2023–2026"), ("Building", "Now"), ("Next", "Your team")]
+    for i, (name, when) in enumerate(stages):
+        x = x0 + i * step
+        if i < 3:
+            dash = ' stroke-dasharray="6 5"' if i == 2 else ""
+            colour = t["open"] if i == 2 else t["done"]
+            b.append(f'<path d="M{x + 7} {y}H{x + step + 7}" stroke="{colour}" stroke-width="3"{dash}/>')
+        if i == 3:
+            b.append(f'<circle cx="{x + 7}" cy="{y}" r="6.5" fill="{t["ground"]}" stroke="{t["rule2"]}" stroke-width="2.5" stroke-dasharray="3 3"/>')
+        else:
+            b.append(f'<circle cx="{x + 7}" cy="{y}" r="7.5" fill="{t["open"] if i == 2 else t["done"]}"/>')
+        b.append(text(font(650), name, x, y + 36, 18, t["ink"]))
+        b.append(text(font(450), when, x + measure(font(650), name, 18) + 8, y + 36, 16, t["faint"]))
+    # Status tag, top right.
+    tag = "Open to data analyst roles"
+    tw = measure(font(600), tag, 17)
+    b.append(f'<rect x="{W - M - tw - 50}" y="40" width="{tw + 50}" height="38" rx="19" fill="{t["tint"]}"/>')
+    b.append(f'<circle class="pulse" cx="{W - M - tw - 26}" cy="59" r="5.5" fill="{t["done"]}"/>')
+    b.append(text(font(600), tag, W - M - 16, 65, 17, t["done"], anchor="end"))
     style = ("@media (prefers-reduced-motion:no-preference){"
-             ".ring{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.2s cubic-bezier(.65,0,.35,1) .5s forwards}"
              ".pulse{animation:pulse 2.4s ease-in-out infinite}}"
-             "@keyframes draw{to{stroke-dashoffset:0}}@keyframes pulse{50%{opacity:.25}}")
-    return svg(W, H, "".join(b), "Achal Rajyaguru, software engineer specializing in the data layer. Toronto, open to work.", style)
+             "@keyframes pulse{50%{opacity:.3}}")
+    return svg(W, H, "".join(b), "Achal Rajyaguru, data analyst in Toronto. 3 years in San Jose, California on Stryker Endoscopy's device trial program, tracking $1M+ in endoscopy systems.", style)
 
 
 def card(t: dict, p: dict) -> str:
-    W, H, M = 800, 430, 34
-    ink, b = t["ink"], []
-    b.append(f'<rect x="3" y="3" width="{W - 6}" height="{H - 6}" fill="{t["paper"]}" stroke="{ink}" stroke-width="6"/>')
-    b.append(text(head(80, 800), p["cat"], M, 62, 19, ink, track=1.4))
-    if p.get("live"):
-        lw = measure(head(80, 900), "LIVE DEMO", 17, 1.4)
-        b.append(f'<rect x="{W - M - lw - 24}" y="40" width="{lw + 24}" height="30" fill="{t["mark"]}"/>')
-        b.append(text(head(80, 900), "LIVE DEMO", W - M - 12, 61, 17, "#141414", track=1.4, anchor="end"))
-    b.append(f'<rect x="{M}" y="82" width="{W - 2 * M}" height="3" fill="{ink}"/>')
-    tf = head(55, 900)
-    ts = min(96, (W - 2 * M) / measure(tf, p["title"], 1))
-    b.append(text(tf, p["title"], M, 92 + ts * 0.74, ts, ink))
-    y = 92 + ts * 0.74 + 46
-    b.append(text(head(90, 800), p["role"], M, y, 26, ink, track=0.3))
-    sf = serif(400)
-    for i, line in enumerate(wrap(sf, p["desc"], 23, W - 2 * M)):
-        b.append(text(sf, line, M, y + 42 + i * 31, 23, t["soft"]))
-    b.append(f'<rect x="{M}" y="{H - 76}" width="{W - 2 * M}" height="2" fill="{ink}"/>')
-    b.append(text(head(85, 700), p["facts"], M, H - 42, 17, t["faint"], track=1.2))
-    # The fonts have no arrow glyph, so draw one.
-    ax, ay = W - M, H - 48
-    b.append(f'<path d="M{ax - 22} {ay}h20M{ax - 9} {ay - 7}l7 7-7 7" fill="none" stroke="{ink}" stroke-width="3"/>')
-    b.append(text(head(80, 900), "SEE REPO", ax - 32, H - 42, 17, ink, track=1.4, anchor="end"))
-    return svg(W, H, "".join(b), f'{p["title"]}: {p["role"].lower()}. {p["desc"]}')
+    W, H, M = 800, 440, 36
+    now = p["state"] == "In progress"
+    edge = t["open"] if now else t["rule"]
+    dash = ' stroke-dasharray="10 7"' if now else ""
+    b = [f'<rect x="1.5" y="1.5" width="{W - 3}" height="{H - 3}" rx="16" fill="{t["sheet"]}" stroke="{edge}" stroke-width="3"{dash}/>']
+    b.append(text(font(500), p["stack"], M, 64, 18, t["faint"]))
+    b.append(text(font(650), p["state"], W - M, 64, 18, t["open"] if now else t["done"], anchor="end"))
+    b.append(text(font(750), p["title"], M, 128, 50, t["ink"], track=-1.2))
+    y = 172
+    for i, line in enumerate(wrap(font(450), p["desc"], 21, W - 2 * M)):
+        b.append(text(font(450), line, M, y + i * 30, 21, t["soft"]))
+    y = 266
+    for label, value in p["figs"]:
+        b.append(f'<rect x="{M}" y="{y}" width="{W - 2 * M}" height="1.5" fill="{t["rule"]}"/>')
+        b.append(text(font(450), label, M, y + 33, 18, t["faint"]))
+        b.append(text(font(700), value, W - M, y + 34, 22, t["ink"], anchor="end"))
+        y += 48
+    b.append(f'<rect x="{M}" y="{y}" width="{W - 2 * M}" height="1.5" fill="{t["rule"]}"/>')
+    return svg(W, H, "".join(b), f'{p["title"]}: {p["desc"]}')
 
 
 PROJECTS = [
-    {"slug": "zorecc", "cat": "DATA ANALYTICS  ·  PYTHON", "title": "ZORECC", "live": True,
-     "role": "WHERE TO OPEN WHAT IN BANGALORE",
-     "desc": "Scores every neighbourhood and cuisine as a restaurant opening, from 12,499 Zomato listings. Started by fixing a 4x overcount in the original analysis.",
-     "facts": "PANDAS · SCIKIT-LEARN · SQLITE · DASHBOARD"},
-    {"slug": "terraform", "cat": "CLOUD  ·  INFRASTRUCTURE AS CODE", "title": "AWS WEB TIER",
-     "role": "LOAD-BALANCED, AUTO-SCALING, TESTED",
-     "desc": "ALB and Auto Scaling across zones, SSM instead of SSH, IMDSv2. Tested in CI against a mocked provider, so no AWS account needed.",
-     "facts": "TERRAFORM · AWS · TRIVY · TERRAFORM TEST"},
-    {"slug": "kodeshala", "cat": "WEB  ·  FRONT END", "title": "KODESHALA",
-     "role": "A TRAINING INSTITUTE'S WEBSITE",
-     "desc": "Course catalog, corporate training, campus programs and an enquiry form. Follows light or dark mode, with a static build step.",
-     "facts": "BOOTSTRAP 5 · JAVASCRIPT · GITHUB PAGES"},
-    {"slug": "banking", "cat": "SYSTEMS  ·  C++17", "title": "TERMINAL BANK",
-     "role": "MY 2017 COLLEGE PROJECT, REBUILT",
-     "desc": "Customers, savings and checking accounts, transfers, interest and CSV statements. One 190-line file became a tested library and CLI.",
-     "facts": "C++17 · CMAKE · 6 TEST SUITES · CI ON 3 OSES"},
+    {"slug": "crawlcost", "title": "Crawl Cost", "state": "In progress", "stack": "SQL · dbt · DuckDB · Python",
+     "desc": "A data pipeline that sorts website traffic into humans, AI crawlers, scrapers and attackers, and estimates what each one costs.",
+     "figs": [("Synthetic log lines classified", "2.6M"), ("Accuracy by request volume", "99%"), ("Automated data tests", "63")]},
+    {"slug": "zorecc", "title": "ZoRecc", "state": "Live dashboard", "stack": "Python · SQL · SQLite · scikit-learn",
+     "desc": "Scores Bangalore neighbourhoods and cuisines to show where to open a restaurant and what to serve.",
+     "figs": [("Zomato rows cleaned", "51,717"), ("Unique restaurants", "12,499"), ("Areas × cuisines scored", "45 × 49")]},
+    {"slug": "mortgage", "title": "Mortgage Loan Analytics", "state": "Repo", "stack": "Python · pandas · scikit-learn · Jupyter",
+     "desc": "A NY/NJ mortgage bank's loan applications set next to interest rates, to forecast demand and explain what moves it.",
+     "figs": [("Loan applications", "2,501"), ("Period", "Oct 2014 – Dec 2018"), ("Methods", "Bootstrap CI, AR forecast")]},
+    {"slug": "icebreaker", "title": "Ice Breaker", "state": "Live demo", "stack": "React · TypeScript · Node.js · MongoDB",
+     "desc": "A full-stack master's project, built by 3 people, that matches students who are free on campus at the same time.",
+     "figs": [("Data", "Real SJSU classes"), ("API security", "JWT + bcrypt"), ("Team", "3")]},
 ]
 
 
