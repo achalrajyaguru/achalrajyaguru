@@ -1,22 +1,25 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img src="assets/header-light.svg" alt="Achal Rajyaguru. Software engineer specializing in the data layer. Toronto, open to work." width="70%"></picture>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img src="assets/header-light.svg" alt="Achal Rajyaguru. Software engineer specializing in the data layer. Toronto, open to work." width="80%"></picture></p>
 
-I'm a software engineer who kept specializing in the data layer. Three years of full-stack and backend work, from a production job marketplace serving 1,500+ users to enterprise systems for oil and gas, and the common thread was always the data. Now I'm making it the whole job.
+<p align="center">
+  <a href="https://achalrajyaguru.github.io">Portfolio</a> &nbsp;·&nbsp;
+  <a href="https://linkedin.com/in/achalrajyaguru">LinkedIn</a> &nbsp;·&nbsp;
+  <a href="mailto:rajyaguruachal@gmail.com">Email</a>
+</p>
 
-[Portfolio](https://achalrajyaguru.github.io) &nbsp;·&nbsp; [LinkedIn](https://linkedin.com/in/achalrajyaguru) &nbsp;·&nbsp; [Email](mailto:rajyaguruachal@gmail.com)
+<br>
 
-### Recently rebuilt
+<p align="center">
+  <a href="https://github.com/achalrajyaguru/ZoRecc"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-zorecc-dark.svg"><img src="assets/card-zorecc-light.svg" alt="ZoRecc: where to open what in Bangalore" width="49%"></picture></a>
+  <a href="https://github.com/achalrajyaguru/Terraform-Automate-AWS-Cloud-Infrastructure"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-terraform-dark.svg"><img src="assets/card-terraform-light.svg" alt="AWS web tier: auto-scaling, tested Terraform" width="49%"></picture></a>
+</p>
+<p align="center">
+  <a href="https://github.com/achalrajyaguru/IT-Training-Institute-Website"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-kodeshala-dark.svg"><img src="assets/card-kodeshala-light.svg" alt="Kodeshala: a training institute's website" width="49%"></picture></a>
+  <a href="https://github.com/achalrajyaguru/Banking-Management-System-CPP"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-banking-dark.svg"><img src="assets/card-banking-light.svg" alt="Terminal Bank: a C++ banking system, rebuilt" width="49%"></picture></a>
+</p>
 
-Old school projects brought up to the standard I'd hold work to today: bugs fixed, tests added, CI on every pull request.
+<br>
 
-- **[ZoRecc](https://github.com/achalrajyaguru/ZoRecc)**: where to open what in Bangalore, scored from 12,499 Zomato listings. [Live demo](https://achalrajyaguru.github.io/ZoRecc/)
-- **[AWS web tier](https://github.com/achalrajyaguru/Terraform-Automate-AWS-Cloud-Infrastructure)**: load-balanced, auto-scaling Terraform, tested in CI without an AWS account.
-- **[Kodeshala](https://github.com/achalrajyaguru/IT-Training-Institute-Website)**: a training institute's website in Bootstrap 5, with light and dark mode.
-- **[Terminal Bank](https://github.com/achalrajyaguru/Banking-Management-System-CPP)**: my 2017 C++ college project, rebuilt as a tested library and CLI.
-
-### Building now
-
-A hotel operations analytics platform: a documented star schema, tested SQL transformations, and a Power BI model and dashboard.
-
-### Toolkit
-
-SQL, data modeling, Power BI / DAX, pandas · Python, TypeScript, Java, C# · AWS, Docker, Kubernetes, Terraform (HashiCorp certified)
+<p align="center">
+  <b>Now</b> &nbsp; building a hotel analytics platform: star schema, tested SQL, Power BI<br>
+  <b>Stack</b> &nbsp; SQL · Python · TypeScript · AWS · Terraform · Power BI
+</p>
